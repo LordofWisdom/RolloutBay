@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>RolloutBay.Cli</RootNamespace>
+    <AssemblyName>RolloutBay.Cli</AssemblyName>
+    <ApplicationIcon>..\RolloutBay.Desktop\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RolloutBay.Domain\RolloutBay.Domain.csproj" />
+    <ProjectReference Include="..\RolloutBay.Application\RolloutBay.Application.csproj" />
+    <ProjectReference Include="..\RolloutBay.Infrastructure\RolloutBay.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

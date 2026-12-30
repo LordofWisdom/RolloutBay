@@ -1,0 +1,707 @@
+<UserControl x:Class="RolloutBay.Desktop.Views.CatalogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mvvm="clr-namespace:RolloutBay.Desktop.Mvvm">
+    <UserControl.Resources>
+        <mvvm:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+    </UserControl.Resources>
+    <Grid>
+        <!-- Admin Lock Gate -->
+        <Border Style="{StaticResource CardBorderStyle}" MaxWidth="500" Padding="28" VerticalAlignment="Center" HorizontalAlignment="Center"
+                Visibility="{Binding IsCatalogTabLocked, Converter={StaticResource BoolToVis}}">
+            <StackPanel HorizontalAlignment="Center">
+                <Border Width="50" Height="50" CornerRadius="8" Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,14">
+                    <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconLock}" Stroke="{DynamicResource WarningAmberBrush}" StrokeThickness="2" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                </Border>
+                <TextBlock Text="{Binding L[Catalog.LockedTitle]}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding L[Catalog.LockedDesc]}"
+                           Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontBody}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="18" Margin="0,0,0,18" />
+                <Button Content="{Binding L[Action.UnlockAdmin]}" Command="{Binding OpenUnlockModalCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" MinWidth="185" />
+            </StackPanel>
+        </Border>
+
+        <DockPanel Visibility="{Binding CanAccessCatalogTab, Converter={StaticResource BoolToVis}}">
+            <!-- The list has one way in ("add software"); each source has one way back. -->
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+                <DockPanel LastChildFill="False" Visibility="{Binding IsSoftwareListOpen, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding L[Shell.Software]}" AutomationProperties.HeadingLevel="Level1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontDisplay}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Content="{Binding InstallSelectedLabel}" Command="{Binding RunPreFlightCommand}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" Margin="8,0,0,0"
+                            Visibility="{Binding HasSelectedPackages, Converter={StaticResource BoolToVis}}" />
+                    <Grid DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <ToggleButton x:Name="AddButton" Style="{StaticResource OutlineMenuToggleStyle}" AutomationProperties.Name="{Binding L[Software.Add]}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding L[Software.Add]}" VerticalAlignment="Center" />
+                                <Path Data="M1,1 L5,5 L9,1" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="8,1,0,0" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <Popup mvvm:PopupMenu.IsMenu="True" IsOpen="{Binding IsChecked, ElementName=AddButton, Mode=TwoWay}" PlacementTarget="{Binding ElementName=AddButton}" Placement="Bottom" HorizontalOffset="-8"
+                               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                            <Border Style="{StaticResource MenuCardStyle}" Width="280">
+                                <StackPanel KeyboardNavigation.DirectionalNavigation="Contained">
+                                    <Button Command="{Binding OpenOnlineCatalogTabCommand}" Style="{StaticResource MenuRowButtonStyle}" AutomationProperties.Name="{Binding L[Software.AddOnline]}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding L[Software.AddOnline]}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding L[Software.AddOnlineHint]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,1,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding OpenFolderImportTabCommand}" Style="{StaticResource MenuRowButtonStyle}" AutomationProperties.Name="{Binding L[Software.AddFolder]}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding L[Software.AddFolder]}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding L[Software.AddFolderHint]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,1,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding OpenNasTabCommand}" Style="{StaticResource MenuRowButtonStyle}" AutomationProperties.Name="{Binding L[Software.AddNas]}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding L[Software.AddNas]}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding L[Software.AddNasHint]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,1,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding OpenManualAddTabCommand}" Style="{StaticResource MenuRowButtonStyle}" AutomationProperties.Name="{Binding L[Software.AddManual]}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding L[Software.AddManual]}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding L[Software.AddManualHint]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,1,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </DockPanel>
+
+                <StackPanel Visibility="{Binding IsSoftwareSourceOpen, Converter={StaticResource BoolToVis}}">
+                    <Button Command="{Binding BackToSoftwareCommand}" AutomationProperties.Name="{Binding L[Software.Back]}" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" Margin="-10,-6,0,4">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="14" Height="14" Margin="0,0,6,0"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconArrowLeft}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                            <TextBlock Text="{Binding L[Software.Back]}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="{Binding SoftwareSourceTitle}" AutomationProperties.HeadingLevel="Level1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontDisplay}" FontWeight="SemiBold" />
+                </StackPanel>
+            </Grid>
+
+            <TabControl SelectedIndex="{Binding SelectedCatalogTabIndex, Mode=TwoWay}" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False">
+                <TabControl.ItemContainerStyle>
+                    <Style TargetType="TabItem"><Setter Property="Visibility" Value="Collapsed" /></Style>
+                </TabControl.ItemContainerStyle>
+
+                <!-- Sub-Tab 0: My Catalog -->
+                <TabItem AutomationProperties.Name="{Binding L[Catalog.Tab.Mine]}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="13,9" Margin="0,0,0,10"
+                                Visibility="{Binding HasPendingUpdates, Converter={StaticResource BoolToVis}}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{Binding LabelDownloadUpdate}" Command="{Binding DownloadPackageUpdateCommand}" Style="{StaticResource PrimaryButtonStyle}" MinHeight="30" Padding="12,4" />
+                                <TextBlock Text="{Binding UpdateBannerText}" Foreground="{DynamicResource WarningTextBrush}" FontSize="{StaticResource FontCaption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Clean Empty State -->
+                        <Border Style="{StaticResource CardBorderStyle}" Padding="32" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="680"
+                                Visibility="{Binding IsCatalogEmpty, Converter={StaticResource BoolToVis}}">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding L[Catalog.EmptyTitle]}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                <TextBlock Text="{Binding L[Catalog.EmptyDesc]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontBody}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,18" />
+                                <WrapPanel HorizontalAlignment="Center">
+                                    <Button Content="{Binding L[Software.AddOnline]}" Command="{Binding OpenOnlineCatalogTabCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6" />
+                                    <Button Content="{Binding L[Software.AddFolder]}" Command="{Binding OpenFolderImportTabCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                                    <Button Content="{Binding L[Software.AddNas]}" Command="{Binding OpenNasTabCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                                    <Button Content="{Binding L[Software.AddManual]}" Command="{Binding OpenManualAddTabCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <DockPanel Visibility="{Binding HasCatalogPackages, Converter={StaticResource BoolToVis}}">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <WrapPanel VerticalAlignment="Center">
+                                    <TextBox AutomationProperties.Name="{Binding L[Catalog.SearchPlaceholder]}" x:Name="CatalogSearchBox" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding L[Catalog.SearchPlaceholder]}" ToolTip="Ctrl+F" Width="175" Margin="0,0,7,4" />
+                                    <ComboBox AutomationProperties.Name="{Binding L[Col.Category]}" ItemsSource="{Binding Categories}" ItemTemplate="{StaticResource FilterItemTemplate}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" MinWidth="126" Margin="0,0,7,4" />
+                                    <ComboBox AutomationProperties.Name="{Binding L[Filter.Status]}" ItemsSource="{Binding CatalogStatusFilterOptions}" SelectedItem="{Binding SelectedCatalogStatusFilterOption, Mode=TwoWay}" DisplayMemberPath="Label" MinWidth="124" Margin="0,0,7,4" />
+                                    <Button Content="{Binding LabelSelectAll}" Command="{Binding SelectAllCommand}" Style="{StaticResource GhostButtonStyle}" MinHeight="33" Padding="9,4" Margin="0,0,5,4" />
+                                    <Button Content="{Binding LabelClearSelection}" Command="{Binding ClearSelectionCommand}" Style="{StaticResource GhostButtonStyle}" MinHeight="33" Padding="9,4" Margin="0,0,5,4" />
+                                    <Button Content="{Binding LabelCheckUpdates}" Command="{Binding CheckUpdatesCommand}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="33" Padding="9,4" Margin="0,0,5,4" />
+                                    <Button Content="{Binding LabelScanInstalled}" Command="{Binding ScanInstalledCommand}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="33" Padding="9,4" Margin="0,0,0,4" />
+                                </WrapPanel>
+                            </DockPanel>
+
+                            <!-- Compact Selected Package Strip at Bottom -->
+                            <Border DockPanel.Dock="Bottom" Style="{StaticResource CardBorderStyle}" Padding="14,10" Margin="0,10,0,0"
+                                    Visibility="{Binding HasSelectedPackageForEdit, Converter={StaticResource BoolToVis}}">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                                        <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SelectedPackageForEdit.OriginBadge}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                        </Border>
+                                        <Border Background="{DynamicResource BadgeBgBrush}" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SelectedPackageForEdit.InstallerTypeLabel}" Foreground="{DynamicResource BadgeTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="34" Height="34" CornerRadius="4" Background="{Binding SelectedPackageForEdit.BrandBrush}" Margin="0,0,11,0" VerticalAlignment="Center">
+                                            <Grid>
+                                                <TextBlock Text="{Binding SelectedPackageForEdit.Monogram}" Foreground="White" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SelectedPackageForEdit.ShowMonogram, Converter={StaticResource BoolToVis}}" />
+                                                <Border CornerRadius="4" Background="White" Padding="4" Visibility="{Binding SelectedPackageForEdit.HasAppIcon, Converter={StaticResource BoolToVis}}">
+                                                    <Image Source="{Binding SelectedPackageForEdit.AppIcon}" RenderOptions.BitmapScalingMode="HighQuality" Stretch="Uniform" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontBody}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding SelectedPackageForEdit.DisplayName, Mode=OneWay}" />
+                                                <Run Text="  ·  " Foreground="{DynamicResource TextMutedBrush}" FontWeight="Normal" />
+                                                <Run Text="{Binding SelectedPackageForEdit.LicenseNoteDisplay, Mode=OneWay}" Foreground="{DynamicResource AccentTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding SelectedPackageForEdit.SummaryText}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Rounded Table Container -->
+                            <Border Style="{StaticResource TableContainerStyle}">
+                                <DataGrid ItemsSource="{Binding FilteredPackages}"
+                                          SelectedItem="{Binding SelectedPackageForEdit, Mode=TwoWay}"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          RowHeight="52"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling">
+                                    <DataGrid.RowStyle>
+                                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}"><Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" /></Style>
+                                    </DataGrid.RowStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="{Binding Data.ColSelect, Source={StaticResource VmProxy}}" MinWidth="64" Width="64">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="{Binding Data.ColPackage, Source={StaticResource VmProxy}}" MinWidth="180" Width="*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel VerticalAlignment="Center" ToolTip="{Binding SummaryText}">
+                                                        <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="4" Background="{Binding BrandBrush}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                            <Grid>
+                                                                <TextBlock Text="{Binding Monogram}" Foreground="White" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding ShowMonogram, Converter={StaticResource BoolToVis}}" />
+                                                                <Border CornerRadius="4" Background="White" Padding="3" Visibility="{Binding HasAppIcon, Converter={StaticResource BoolToVis}}">
+                                                                    <Image Source="{Binding AppIcon}" RenderOptions.BitmapScalingMode="HighQuality" Stretch="Uniform" />
+                                                                </Border>
+                                                            </Grid>
+                                                        </Border>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="{StaticResource FontBody}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextTrimming="CharacterEllipsis">
+                                                                <Run Text="{Binding Vendor, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding CategoryLabel, Mode=OneWay}" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="{Binding Data.ColVersion, Source={StaticResource VmProxy}}" Binding="{Binding VersionLabel}" IsReadOnly="True" MinWidth="68" Width="116" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                        <DataGridTemplateColumn Header="{Binding Data.ColInstalled, Source={StaticResource VmProxy}}" MinWidth="120" Width="132">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Border Background="{DynamicResource SuccessSurfaceBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2.5" HorizontalAlignment="Left" Visibility="{Binding IsDetectedInstalled, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{Binding InstalledBadge}" ToolTip="{Binding InstalledBadge}" Foreground="{DynamicResource SuccessGreenBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Data.L[Catalog.NotInstalled], Source={StaticResource VmProxy}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" VerticalAlignment="Center" Visibility="{Binding IsNotInstalled, Converter={StaticResource BoolToVis}}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="{Binding Data.ColLocalStatus, Source={StaticResource VmProxy}}" Binding="{Binding LocalSourceBadge}" IsReadOnly="True" MinWidth="126" Width="130" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                        <DataGridTemplateColumn Header="{Binding Data.L[Col.Action], Source={StaticResource VmProxy}}" MinWidth="276" Width="284">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Button Content="{Binding Data.L[Action.Download], Source={StaticResource VmProxy}}" Command="{Binding DataContext.DownloadSinglePackageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Visibility="{Binding ShowDownloadButton, Converter={StaticResource BoolToVis}}" Style="{StaticResource OutlineAccentButtonStyle}" MinHeight="27" Padding="9,2" FontSize="{StaticResource FontCaption}" Margin="0,0,5,0" />
+                                                        <Button Content="{Binding Data.L[Action.Uninstall], Source={StaticResource VmProxy}}" Command="{Binding DataContext.UninstallPackageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Visibility="{Binding CanUninstallFromDevice, Converter={StaticResource BoolToVis}}" Style="{StaticResource DangerButtonStyle}" MinHeight="27" Padding="9,2" FontSize="{StaticResource FontCaption}" Margin="0,0,5,0" />
+                                                        <Button Content="{Binding Data.L[Action.Edit], Source={StaticResource VmProxy}}" Command="{Binding DataContext.EditPackageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="27" Padding="9,2" FontSize="{StaticResource FontCaption}" Margin="0,0,5,0" />
+                                                        <Button Command="{Binding DataContext.RemovePackageDirectCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource IconGhostButtonStyle}" ToolTip="{Binding Data.L[Action.RemoveFromCatalog], Source={StaticResource VmProxy}}" AutomationProperties.Name="{Binding Data.L[Action.RemoveFromCatalog], Source={StaticResource VmProxy}}">
+                                                            <Viewbox Width="13" Height="13"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconTrash}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+                        </DockPanel>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Sub-Tab 1: Folder Import -->
+                <TabItem AutomationProperties.Name="{Binding L[Catalog.Tab.Folder]}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource CardBorderStyle}" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding L[Catalog.FolderTitle]}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontBody}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding FolderImportStatusMessage}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,3,0,12" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox AutomationProperties.Name="{Binding L[Catalog.FolderTitle]}" Grid.Column="0" Text="{Binding FolderImportSourcePath, UpdateSourceTrigger=PropertyChanged}" Tag="C:\Users\...\Desktop\Installers" Margin="0,0,8,0" />
+                                    <Button Grid.Column="1" Content="{Binding L[Action.BrowseFolder]}" Command="{Binding BrowseFolderImportSourceCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                                    <Button Grid.Column="2" Content="{Binding L[Catalog.FolderScanBtn]}" Command="{Binding ScanLocalFolderCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                                </Grid>
+
+                                <WrapPanel VerticalAlignment="Center">
+                                    <CheckBox Content="{Binding L[Catalog.FolderSubfolders]}" IsChecked="{Binding FolderImportIncludeSubfolders}" Margin="0,0,16,4" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding L[Catalog.FolderStrategy]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" VerticalAlignment="Center" Margin="0,0,8,4" />
+                                    <ComboBox AutomationProperties.Name="{Binding L[Catalog.FolderStrategy]}" ItemsSource="{Binding FolderImportModeOptions}" SelectedItem="{Binding SelectedFolderImportModeOption, Mode=TwoWay}" DisplayMemberPath="Label" MinWidth="280" Margin="0,0,0,4" />
+                                </WrapPanel>
+
+                                <Grid Margin="0,8,0,0" Visibility="{Binding IsCopyToTargetFolderMode, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding L[Catalog.FolderTarget]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBox AutomationProperties.Name="{Binding L[Catalog.FolderTarget]}" Grid.Column="1" Text="{Binding FolderImportCopyTargetPath, UpdateSourceTrigger=PropertyChanged}" Tag="C:\RolloutBay\installers" Margin="0,0,8,0" />
+                                    <Button Grid.Column="2" Content="{Binding L[Catalog.FolderTargetChoose]}" Command="{Binding BrowseFolderCopyTargetCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="{Binding LabelSelectAll}" Command="{Binding SelectAllFolderItemsCommand}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="30" Padding="10,3" Margin="0,0,6,0" />
+                                <Button Content="{Binding LabelClearSelection}" Command="{Binding ClearFolderItemsCommand}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="30" Padding="10,3" Margin="0,0,8,0" />
+                                <Button Content="{Binding L[Catalog.FolderImportSelected]}" Command="{Binding ImportSelectedFolderPackagesCommand}" Style="{StaticResource PrimaryButtonStyle}" MinHeight="30" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding L[Catalog.FolderListHeader]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+
+                        <Border Style="{StaticResource TableContainerStyle}">
+                            <DataGrid ItemsSource="{Binding FolderDiscoveredItems}" AutoGenerateColumns="False" CanUserAddRows="False" VirtualizingPanel.IsVirtualizing="True">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}"><Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" /></Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="{Binding Data.L[Catalog.FolderColImport], Source={StaticResource VmProxy}}" MinWidth="46" Width="48">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="{Binding Data.L[Catalog.ManualName], Source={StaticResource VmProxy}}" Binding="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" MinWidth="150" Width="*" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                    <DataGridTextColumn Header="{Binding Data.L[Catalog.ManualVendor], Source={StaticResource VmProxy}}" Binding="{Binding Vendor, UpdateSourceTrigger=PropertyChanged}" MinWidth="110" Width="130" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                    <DataGridTextColumn Header="{Binding Data.ColVersion, Source={StaticResource VmProxy}}" Binding="{Binding Version, UpdateSourceTrigger=PropertyChanged}" MinWidth="78" Width="90" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                    <DataGridTextColumn Header="{Binding Data.ColCategory, Source={StaticResource VmProxy}}" Binding="{Binding Category, UpdateSourceTrigger=PropertyChanged}" MinWidth="105" Width="125" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                    <DataGridTextColumn Header="{Binding Data.L[Col.Type], Source={StaticResource VmProxy}}" Binding="{Binding InstallerTypeLabel}" IsReadOnly="True" MinWidth="54" Width="60" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                    <DataGridTextColumn Header="{Binding Data.L[Catalog.FolderColSilent], Source={StaticResource VmProxy}}" Binding="{Binding SilentArgs, UpdateSourceTrigger=PropertyChanged}" MinWidth="112" Width="130" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                    <DataGridTextColumn Header="{Binding Data.L[Catalog.FolderColSize], Source={StaticResource VmProxy}}" Binding="{Binding SizeLabel}" IsReadOnly="True" MinWidth="72" Width="80" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Sub-Tab 2: Online Office Database (CLEAN 2-ROW TOOLBAR + ZERO-TRUNCATION TABLE + CRISP INSPECTOR!) -->
+                <TabItem AutomationProperties.Name="{Binding L[Catalog.Tab.Online]}">
+                    <DockPanel>
+                        <!-- Compact 2-Row Filter & Quick-Pack Card (Maximizes vertical table space!) -->
+                        <Border DockPanel.Dock="Top" Style="{StaticResource CardBorderStyle}" Padding="13,11" Margin="0,0,0,12">
+                            <StackPanel>
+                                <!-- Row 1: Responsive WrapPanel Filter Bar (Zero Clipping even at 1040px!) -->
+                                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,6">
+                                    <TextBox AutomationProperties.Name="{Binding L[Catalog.OnlineSearchPlaceholder]}" x:Name="OnlineSearchBox"
+                                             Text="{Binding OnlineSearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                             Tag="{Binding L[Catalog.OnlineSearchPlaceholder]}"
+                                             ToolTip="Ctrl+F"
+                                             Width="195"
+                                             Margin="0,0,8,5" />
+                                    <ComboBox AutomationProperties.Name="{Binding L[Col.Category]}" ItemsSource="{Binding OnlineCatalogCategories}" ItemTemplate="{StaticResource FilterItemTemplate}" SelectedItem="{Binding SelectedOnlineCategory, Mode=TwoWay}" MinWidth="154" MaxWidth="192" Margin="0,0,8,5" />
+                                    <ComboBox AutomationProperties.Name="{Binding L[Col.License]}" ItemsSource="{Binding OnlinePricingFilters}" ItemTemplate="{StaticResource FilterItemTemplate}" SelectedItem="{Binding SelectedOnlinePricingFilter, Mode=TwoWay}" MinWidth="124" MaxWidth="162" Margin="0,0,8,5" />
+                                    <Button Content="{Binding L[Catalog.LiveWinGetBtn]}" Command="{Binding SearchOnlineDatabaseCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="11,5" Margin="0,0,6,5" />
+                                    <Button Content="{Binding L[Catalog.BackToCurated]}" Command="{Binding ResetOnlineCatalogCommand}" Visibility="{Binding IsLiveWinGetSearchActive, Converter={StaticResource BoolToVis}}" Style="{StaticResource OutlineAccentButtonStyle}" MinHeight="34" Margin="0,0,6,5" />
+                                    <Button Content="{Binding ToggleDetailPanelButtonLabel}" Command="{Binding ToggleOnlineDetailPanelCommand}" Style="{StaticResource GhostButtonStyle}" MinHeight="34" Margin="0,0,0,5" />
+                                </WrapPanel>
+
+                                <!-- Row 2: 1-Click Starter Packs + Count Badge -->
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Background="{DynamicResource BadgeBgBrush}" CornerRadius="4" Padding="8,3" VerticalAlignment="Center" Margin="10,0,0,0" ToolTip="{Binding OnlineStatusMessage}">
+                                        <TextBlock Text="{Binding OnlineCatalogCountText}" Foreground="{DynamicResource BadgeTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                    </Border>
+                                    <WrapPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding L[Catalog.QuickPacks]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,2" />
+                                        <Button Content="{Binding L[Catalog.PackOffice]}" Command="{Binding ApplyStarterBundleCommand}" CommandParameter="office" Style="{StaticResource ChipActionButtonStyle}" ToolTip="Chrome, LibreOffice, PDF24, 7-Zip, Teams, Zoom, VC++ Redist" Margin="0,0,5,2" />
+                                        <Button Content="{Binding L[Catalog.PackTourism]}" Command="{Binding ApplyStarterBundleCommand}" CommandParameter="tourism" Style="{StaticResource ChipActionButtonStyle}" ToolTip="Chrome, MicroSIP, 3CX, DeepL, NAPS2, OpenWebStart (OPERA/UYAP), Java 8, Viber, WhatsApp" Margin="0,0,5,2" />
+                                        <Button Content="{Binding L[Catalog.PackSmb]}" Command="{Binding ApplyStarterBundleCommand}" CommandParameter="smb" Style="{StaticResource ChipActionButtonStyle}" ToolTip="Chrome, LibreOffice, Manager.io, PDF24, 7-Zip, Canva, eM Client, RustDesk" Margin="0,0,5,2" />
+                                        <Button Content="{Binding L[Catalog.PackCad]}" Command="{Binding ApplyStarterBundleCommand}" CommandParameter="cad" Style="{StaticResource ChipActionButtonStyle}" ToolTip="DWG TrueView, DWG FastView, FreeCAD, LibreCAD, draw.io, PDF24, 7-Zip" Margin="0,0,5,2" />
+                                        <Button Content="{Binding L[Catalog.PackIt]}" Command="{Binding ApplyStarterBundleCommand}" CommandParameter="it" Style="{StaticResource ChipActionButtonStyle}" ToolTip="RustDesk, AnyDesk, PuTTY, WinSCP, Wireshark, Notepad++, PowerShell 7, CrystalDiskInfo, HWiNFO" Margin="0,0,5,2" />
+                                        <Button Content="{Binding L[Catalog.PackSecurity]}" Command="{Binding ApplyStarterBundleCommand}" CommandParameter="security" Style="{StaticResource ChipActionButtonStyle}" ToolTip="Bitwarden, KeePassXC, VeraCrypt, WireGuard, Firefox ESR, Brave" Margin="0,0,0,2" />
+                                    </WrapPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Master-Detail: Spacious Zero-Truncation Table + Crisp Borderless-Section Inspector -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{StaticResource TableContainerStyle}">
+                                <DataGrid ItemsSource="{Binding OnlineCatalogItems}"
+                                          SelectedItem="{Binding SelectedOnlineEntry, Mode=TwoWay}"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False"
+                                          RowHeight="56"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling">
+                                    <DataGrid.RowStyle>
+                                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}"><Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" /></Style>
+                                    </DataGrid.RowStyle>
+                                    <DataGrid.Columns>
+                                        <!-- Wide Software Column: Logo + Full Name + Vendor · Category (Zero Clipping!) -->
+                                        <DataGridTemplateColumn Header="{Binding Data.ColPackage, Source={StaticResource VmProxy}}" MinWidth="165" Width="*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel VerticalAlignment="Center" ToolTip="{Binding Summary}">
+                                                        <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="4" Background="{Binding BrandBrush}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                            <Grid>
+                                                                <TextBlock Text="{Binding Monogram}" Foreground="White" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding ShowMonogram, Converter={StaticResource BoolToVis}}" />
+                                                                <Border CornerRadius="4" Background="White" Padding="3.5" Visibility="{Binding HasAppIcon, Converter={StaticResource BoolToVis}}">
+                                                                    <Image Source="{Binding AppIcon}" RenderOptions.BitmapScalingMode="HighQuality" Stretch="Uniform" />
+                                                                </Border>
+                                                            </Grid>
+                                                        </Border>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="{StaticResource FontBody}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding VendorAndCategoryLine}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextTrimming="CharacterEllipsis" Margin="0,1.5,0,0" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <!-- Crisp Single-Line Pricing Badge (PricingBadgeShort — Zero Letter Clipping!) -->
+                                        <DataGridTemplateColumn Header="{Binding Data.L[Col.Model], Source={StaticResource VmProxy}}" MinWidth="118" Width="124">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Grid ToolTip="{Binding LicenseType}">
+                                                        <Border Background="{DynamicResource SuccessSurfaceBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2.5" HorizontalAlignment="Left" Visibility="{Binding IsOpenSourceFree, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{Binding PricingBadgeShort}" Foreground="{DynamicResource SuccessGreenBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                                        </Border>
+                                                        <Border Background="{DynamicResource NeutralBadgeSurfaceBrush}" BorderBrush="{DynamicResource NeutralBadgeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2.5" HorizontalAlignment="Left" Visibility="{Binding IsFreeware, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{Binding PricingBadgeShort}" Foreground="{DynamicResource NeutralBadgeTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                                        </Border>
+                                                        <Border Background="{DynamicResource BadgeBgBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2.5" HorizontalAlignment="Left" Visibility="{Binding IsFreemium, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{Binding PricingBadgeShort}" Foreground="{DynamicResource BadgeTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                                        </Border>
+                                                        <Border Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2.5" HorizontalAlignment="Left" Visibility="{Binding IsPaidLicense, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{Binding PricingBadgeShort}" Foreground="{DynamicResource WarningAmberBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                                        </Border>
+                                                        <Border Background="{DynamicResource NeutralBadgeSurfaceBrush}" BorderBrush="{DynamicResource NeutralBadgeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2.5" HorizontalAlignment="Left" Visibility="{Binding IsRepoNeutralBadge, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{Binding PricingBadgeShort}" Foreground="{DynamicResource NeutralBadgeTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                                        </Border>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <!-- Short Clean License Label -->
+                                        <DataGridTemplateColumn Header="{Binding Data.L[Col.License], Source={StaticResource VmProxy}}" MinWidth="86" Width="96">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding ShortLicense}" ToolTip="{Binding LicenseType}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{StaticResource FontCaption}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <!-- Crisp Action Column -->
+                                        <DataGridTemplateColumn Header="{Binding Data.L[Col.Action], Source={StaticResource VmProxy}}" MinWidth="88" Width="96">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Button Content="{Binding Data.L[Action.Add], Source={StaticResource VmProxy}}"
+                                                                Command="{Binding DataContext.ImportOnlineEntryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Visibility="{Binding IsNotInCatalog, Converter={StaticResource BoolToVis}}"
+                                                                Style="{StaticResource OutlineAccentButtonStyle}"
+                                                                MinHeight="28" Padding="10,3" FontSize="{StaticResource FontCaption}" />
+                                                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsInCatalog, Converter={StaticResource BoolToVis}}">
+                                                            <Border Background="{DynamicResource SuccessSurfaceBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2.5" Margin="0,0,3,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="✓" Foreground="{DynamicResource SuccessGreenBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" ToolTip="{Binding Data.L[Action.Added], Source={StaticResource VmProxy}}" />
+                                                            </Border>
+                                                            <Button Command="{Binding DataContext.RemoveOnlineEntryCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource IconGhostButtonStyle}" ToolTip="{Binding Data.L[Action.RemoveFromCatalog], Source={StaticResource VmProxy}}" AutomationProperties.Name="{Binding Data.L[Action.RemoveFromCatalog], Source={StaticResource VmProxy}}">
+                                                                <Viewbox Width="13" Height="13"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconTrash}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <!-- Clean Hairline-Divided Right Inspector (Zero Nested Box Clutter!) -->
+                            <Border Grid.Column="1" Width="264" Margin="12,0,0,0" Style="{StaticResource CardBorderStyle}" Padding="15"
+                                    Visibility="{Binding IsOnlineDetailPanelOpen, Converter={StaticResource BoolToVis}}">
+                                <DockPanel DataContext="{Binding SelectedOnlineEntry}"
+                                           Visibility="{Binding Data.HasSelectedOnlineEntry, Source={StaticResource VmProxy}, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                                        <Border BorderBrush="{DynamicResource SubtleDividerBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                                            <StackPanel>
+                                                <Button Content="{Binding Data.L[Action.AddToCatalog], Source={StaticResource VmProxy}}" Command="{Binding Data.ImportOnlineEntryCommand, Source={StaticResource VmProxy}}" CommandParameter="{Binding}" Visibility="{Binding IsNotInCatalog, Converter={StaticResource BoolToVis}}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,7" />
+                                                <Button Content="{Binding Data.L[Action.RemoveFromCatalog], Source={StaticResource VmProxy}}" Command="{Binding Data.RemoveOnlineEntryCommand, Source={StaticResource VmProxy}}" CommandParameter="{Binding}" Visibility="{Binding IsInCatalog, Converter={StaticResource BoolToVis}}" Style="{StaticResource DangerButtonStyle}" Margin="0,0,0,7" />
+                                                <Button Content="{Binding Data.L[Catalog.InspectorHomepage], Source={StaticResource VmProxy}}" Command="{Binding Data.OpenSelectedEntryHomepageCommand, Source={StaticResource VmProxy}}" Visibility="{Binding HasHomepage, Converter={StaticResource BoolToVis}}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="31" FontSize="{StaticResource FontCaption}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding Data.L[Catalog.Tab.Online], Source={StaticResource VmProxy}}">
+                                        <StackPanel Margin="0,0,4,0">
+                                            <!-- App Header -->
+                                            <DockPanel Margin="0,0,0,10">
+                                                <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="8" Background="{Binding BrandBrush}" Margin="0,0,11,0" VerticalAlignment="Top">
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Monogram}" Foreground="White" FontSize="{StaticResource FontBody}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding ShowMonogram, Converter={StaticResource BoolToVis}}" />
+                                                        <Border CornerRadius="8" Background="White" Padding="5" Visibility="{Binding HasAppIcon, Converter={StaticResource BoolToVis}}">
+                                                            <Image Source="{Binding AppIcon}" RenderOptions.BitmapScalingMode="HighQuality" Stretch="Uniform" />
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontBody}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Vendor}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </DockPanel>
+
+                                            <WrapPanel Margin="0,0,0,12">
+                                                <Border Background="{DynamicResource BadgeBgBrush}" CornerRadius="4" Padding="7,2.5" Margin="0,0,6,4">
+                                                    <TextBlock Text="{Binding CategoryLabel}" Foreground="{DynamicResource BadgeTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                                </Border>
+                                                <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="4" Padding="7,2.5" Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding VersionBadge}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                                </Border>
+                                            </WrapPanel>
+
+                                            <TextBlock Text="{Binding Data.L[Catalog.InspectorLoading], Source={StaticResource VmProxy}}" Foreground="{DynamicResource AccentTextBrush}" FontSize="{StaticResource FontCaption}" FontStyle="Italic" Margin="0,0,0,8" Visibility="{Binding IsLoadingLiveDetails, Converter={StaticResource BoolToVis}}" />
+
+                                            <!-- Summary -->
+                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,14" />
+
+                                            <!-- Hairline Section 1: License -->
+                                            <Border BorderBrush="{DynamicResource SubtleDividerBrush}" BorderThickness="0,1,0,0" Padding="0,11,0,11">
+                                                <StackPanel>
+                                                    <DockPanel Margin="0,0,0,4">
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding ShortLicense}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding Data.L[Catalog.InspectorLicense], Source={StaticResource VmProxy}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding PricingTier}" Foreground="{DynamicResource AccentTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" Margin="0,0,0,2" />
+                                                    <TextBlock Text="{Binding LicenseType}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" LineHeight="16" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Hairline Section 2: Technical Source -->
+                                            <Border BorderBrush="{DynamicResource SubtleDividerBrush}" BorderThickness="0,1,0,0" Padding="0,11,0,0">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Data.L[Catalog.InspectorInstallInfo], Source={StaticResource VmProxy}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                                    <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,0,0,3">
+                                                        <Run Text="{Binding Data.L[Catalog.InspectorSource], Source={StaticResource VmProxy}, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" /><Run Text="{Binding SourceLabel, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                    <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,0,0,3">
+                                                        <Run Text="{Binding Data.L[Catalog.InspectorLang], Source={StaticResource VmProxy}, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" /><Run Text="{Binding LanguageDisplay, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                    <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" FontFamily="{StaticResource MonoFont}" TextWrapping="Wrap">
+                                                        <Run Text="ID: " FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" /><Run Text="{Binding WingetId, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Sub-Tab 3: NAS / SMB -->
+                <TabItem AutomationProperties.Name="{Binding L[Catalog.Tab.Nas]}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="350" MinWidth="290" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" MinWidth="360" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding L[Catalog.Tab.Nas]}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Catalog.NasTitle]}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontBody}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBlock Text="{Binding L[Catalog.NasDesc]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                    <TextBlock Text="{Binding L[Catalog.NasPathLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding NasUncPath, UpdateSourceTrigger=PropertyChanged}" Tag="\\NAS-SERVER\Software" AutomationProperties.Name="{Binding L[Catalog.NasPathLabel]}" Margin="0,0,0,10" />
+
+                                    <TextBlock Text="{Binding L[Catalog.NasUserLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding NasUsername, UpdateSourceTrigger=PropertyChanged}" Tag="DOMAIN\user" AutomationProperties.Name="{Binding L[Catalog.NasUserLabel]}" Margin="0,0,0,10" />
+
+                                    <TextBlock Text="{Binding L[Catalog.NasPassLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                    <PasswordBox x:Name="NasPasswordBox" IsVisibleChanged="OnNasPasswordVisibleChanged" AutomationProperties.Name="{Binding L[Catalog.NasPassLabel]}" Margin="0,0,0,14" />
+
+                                    <Button Content="{Binding L[Catalog.NasTestBtn]}" Click="OnTestNasClick" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,12" />
+                                    <TextBlock Text="{Binding NasStatusMessage}" AutomationProperties.LiveSetting="Polite" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+
+                        <DockPanel Grid.Column="2">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Button DockPanel.Dock="Right" Content="{Binding L[Catalog.NasImportBtn]}" Command="{Binding ImportNasPackagesCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                                <TextBlock Text="{Binding L[Catalog.NasListHeader]}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontBody}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding L[Catalog.NasListHeader]}" />
+                            </DockPanel>
+
+                            <Border Style="{StaticResource TableContainerStyle}">
+                                <DataGrid ItemsSource="{Binding NasDiscoveredItems}" AutoGenerateColumns="False" CanUserAddRows="False" VirtualizingPanel.IsVirtualizing="True">
+                                    <DataGrid.RowStyle>
+                                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}"><Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" /></Style>
+                                    </DataGrid.RowStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="{Binding Data.L[Catalog.FolderColImport], Source={StaticResource VmProxy}}" MinWidth="46" Width="50">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="{Binding Data.L[Catalog.NasColFile], Source={StaticResource VmProxy}}" Binding="{Binding DisplayName}" IsReadOnly="True" MinWidth="170" Width="*" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                        <DataGridTextColumn Header="{Binding Data.L[Catalog.NasColRelPath], Source={StaticResource VmProxy}}" Binding="{Binding RelativePath}" IsReadOnly="True" MinWidth="140" Width="175" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                        <DataGridTextColumn Header="{Binding Data.L[Col.Type], Source={StaticResource VmProxy}}" Binding="{Binding InstallerTypeLabel}" IsReadOnly="True" MinWidth="78" Width="90" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                        <DataGridTextColumn Header="{Binding Data.L[Catalog.FolderColSize], Source={StaticResource VmProxy}}" Binding="{Binding SizeLabel}" IsReadOnly="True" MinWidth="76" Width="86" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+                        </DockPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- Sub-Tab 4: Manual Package Add / Edit -->
+                <TabItem AutomationProperties.Name="{Binding L[Catalog.Tab.Manual]}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding L[Catalog.Tab.Manual]}">
+                        <Border Style="{StaticResource CardBorderStyle}" MaxWidth="860" HorizontalAlignment="Left">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="{Binding L[Catalog.ManualPickFile]}" Command="{Binding BrowseLocalInstallerCommand}" Style="{StaticResource OutlineAccentButtonStyle}" Margin="0,0,8,0" />
+                                        <Button Content="{Binding LabelNewPackage}" Command="{Binding NewPackageCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding L[Catalog.ManualTitle]}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontBody}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.4*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="0.7*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding L[Catalog.ManualName]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualName]}" Text="{Binding EditPkgName, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding L[Catalog.ManualVendor]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualVendor]}" Text="{Binding EditPkgVendor, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="{Binding L[Catalog.ManualVersion]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualVersion]}" Text="{Binding EditPkgVersion, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="1.2*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding L[Catalog.ManualCategory]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualCategory]}" Text="{Binding EditPkgCategory, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding L[Catalog.ManualRelPath]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualRelPath]}" Text="{Binding EditPkgRelativePath, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="{Binding L[Catalog.ManualSilentArgs]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualSilentArgs]}" Text="{Binding EditPkgSilentArgs, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding L[Catalog.ManualCustomDir]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualCustomDir]}" Text="{Binding EditPkgCustomSourceDir, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding L[Catalog.ManualCustomDirPlaceholder]}" Margin="0,0,0,10" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.6*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding L[Catalog.ManualOfficialUrl]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualOfficialUrl]}" Text="{Binding EditPkgOfficialUrl, UpdateSourceTrigger=PropertyChanged}" Tag="https://..." />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding L[Catalog.ManualWingetId]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualWingetId]}" Text="{Binding EditPkgWingetId, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.6*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding L[Catalog.ManualSha256]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualSha256]}" Text="{Binding EditPkgSha256, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding L[Catalog.ManualPublisher]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                                        <TextBox AutomationProperties.Name="{Binding L[Catalog.ManualPublisher]}" Text="{Binding EditPkgPublisher, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.HelpText="{Binding L[Catalog.ManualPublisherHint]}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding L[Catalog.ManualPublisherHint]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+
+                                <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <CheckBox IsChecked="{Binding EditPkgAllowOnlineUpdate, Mode=TwoWay}" Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding L[Catalog.ManualAllowOnline]}" TextWrapping="Wrap" />
+                                        </CheckBox>
+                                        <TextBlock Text="{Binding L[Catalog.ManualAllowOnlineHint]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="27,0,0,10" />
+                                        <ComboBox AutomationProperties.Name="{Binding LabelUpdatePolicy}" ItemsSource="{Binding UpdatePolicyOptions}" SelectedItem="{Binding SelectedEditPkgUpdatePolicyOption, Mode=TwoWay}" DisplayMemberPath="Label" IsEnabled="{Binding EditPkgAllowOnlineUpdate}" MinWidth="270" HorizontalAlignment="Left" Margin="27,0,0,0" />
+                                    </StackPanel>
+                                </Border>
+
+                                <WrapPanel>
+                                    <Button Content="{Binding LabelSavePackage}" Command="{Binding SavePackageCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0" />
+                                    <Button Content="{Binding L[Action.RemoveFromCatalog]}" Command="{Binding RemovePackageCommand}" Style="{StaticResource DangerButtonStyle}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </DockPanel>
+    </Grid>
+</UserControl>

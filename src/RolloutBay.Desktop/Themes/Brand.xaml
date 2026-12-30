@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Written by scripts/brand/build-brand.mjs. Do not edit by hand. -->
+    <DrawingImage x:Key="BrandTileImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1D4ED8"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,24,24" RadiusX="5.4" RadiusY="5.4" /></GeometryDrawing.Geometry></GeometryDrawing>
+                <DrawingGroup Transform="0.8 0 0 0.8 2.40 2.40">
+            <GeometryDrawing Brush="#FFFFFF" Geometry="F0 M3,3 H13.25 A5.75,5.75 0 0 1 13.25,14.5 H12 L14.5,17 V21 L8,14.5 H7 V21 H3 Z M7,6.75 V10.75 H13 A2,2 0 0 0 13,6.75 Z" />
+            <GeometryDrawing Brush="#FFB020"><GeometryDrawing.Geometry><RectangleGeometry Rect="15.6,15.6,5.6,5.6" RadiusX="1.2" RadiusY="1.2" /></GeometryDrawing.Geometry></GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>

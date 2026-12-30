@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RolloutBay Department Profiles Schema",
+  "type": "object",
+  "required": ["schemaVersion", "profiles"],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "packageIds"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "nameEn": { "type": "string" },
+          "description": { "type": "string" },
+          "descriptionEn": { "type": "string" },
+          "category": { "type": "string" },
+          "workflowNotes": { "type": "string" },
+          "icon": {
+            "type": "string",
+            "description": "Key from src/RolloutBay.Application/Appearance/SetIcons.Data.cs. Empty or missing: chosen from the name."
+          },
+          "visibleInLockedMode": { "type": "boolean", "default": true },
+          "packageIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "optionalPackageIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

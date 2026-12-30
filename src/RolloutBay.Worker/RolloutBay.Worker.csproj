@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>RolloutBay.Worker</RootNamespace>
+    <AssemblyName>RolloutBay.Worker</AssemblyName>
+    <!-- The name that Windows shows in notifications, the Task Manager and the approval window. -->
+    <AssemblyTitle>RolloutBay</AssemblyTitle>
+    <ApplicationIcon>..\RolloutBay.Desktop\app.ico</ApplicationIcon>
+    <!-- The user's DOTNET_STARTUP_HOOKS variable must not load code into the elevated process. -->
+    <StartupHookSupport>false</StartupHookSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RolloutBay.Domain\RolloutBay.Domain.csproj" />
+    <ProjectReference Include="..\RolloutBay.Infrastructure\RolloutBay.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

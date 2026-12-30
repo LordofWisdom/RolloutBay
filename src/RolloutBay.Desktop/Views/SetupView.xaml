@@ -1,0 +1,344 @@
+<UserControl x:Class="RolloutBay.Desktop.Views.SetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mvvm="clr-namespace:RolloutBay.Desktop.Mvvm">
+    <UserControl.Resources>
+        <mvvm:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+
+        <DataTemplate x:Key="SetCardTemplate">
+            <Button Command="{Binding Data.ApplyProfileCommand, Source={StaticResource VmProxy}}" CommandParameter="{Binding}" IsEnabled="{Binding CanBeChosen}"
+                    AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.HelpText="{Binding DisplayDescription}"
+                    Style="{StaticResource ChoiceButtonStyle}" Margin="0,0,0,10">
+                <DockPanel>
+                    <ContentPresenter DockPanel.Dock="Left" Content="{Binding Icon}" ContentTemplate="{StaticResource SetIconTemplate}" Width="56" Height="56" Margin="0,0,16,0" />
+                    <Viewbox DockPanel.Dock="Right" Width="18" Height="18" Margin="12,0,0,0" VerticalAlignment="Center"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconChevronRight}" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DisplayName}" FontSize="{StaticResource FontLead}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding DisplayDescription}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxHeight="40" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DisplayDescription}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                            <Viewbox Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconLock}" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                            <TextBlock Text="{Binding PackageCountLabel}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" />
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Button>
+        </DataTemplate>
+
+        <!-- With many sets: smaller tiles beside each other, so that all of them can be seen at once -->
+        <DataTemplate x:Key="SetTileTemplate">
+            <Button Command="{Binding Data.ApplyProfileCommand, Source={StaticResource VmProxy}}" CommandParameter="{Binding}" IsEnabled="{Binding CanBeChosen}"
+                    AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.HelpText="{Binding DisplayDescription}"
+                    Style="{StaticResource ChoiceButtonStyle}" Padding="12,10">
+                <Button.ToolTip>
+                    <ToolTip Visibility="{Binding HasDescription, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding DisplayDescription}" TextWrapping="Wrap" MaxWidth="320" />
+                    </ToolTip>
+                </Button.ToolTip>
+                <DockPanel>
+                    <ContentPresenter DockPanel.Dock="Left" Content="{Binding Icon}" ContentTemplate="{StaticResource SetIconTemplate}" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="40" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <Viewbox Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconLock}" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                            <TextBlock Text="{Binding PackageCountLabel}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" />
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- One column, one question at a time: choose, install, result. The action stays at the bottom of the window. -->
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource SubtleDividerBrush}" BorderThickness="0,1,0,0" Padding="24,14">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding ShowSetupPrimary}" Value="False" />
+                                <Condition Binding="{Binding ShowStop}" Value="False" />
+                                <Condition Binding="{Binding IsStopQuestionOpen}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel MaxWidth="640">
+                <CheckBox IsChecked="{Binding AllowCautionDriveConfirmation, Mode=TwoWay}" Margin="0,0,0,12" Visibility="{Binding ShowCautionQuestion, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding DriveQuestion}" TextWrapping="Wrap" />
+                </CheckBox>
+
+                <DockPanel Visibility="{Binding IsStopQuestionOpen, Converter={StaticResource BoolToVis}}">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                        <Button Content="{Binding L[Setup.Action.StopConfirm]}" Command="{Binding ConfirmStopCommand}" Style="{StaticResource DangerButtonStyle}" MinHeight="40" Margin="0,0,8,0" />
+                        <Button x:Name="KeepInstallingButton" Content="{Binding L[Setup.Action.StopKeep]}" Command="{Binding KeepInstallingCommand}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="40" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding L[Setup.StopQuestion]}" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+
+                <DockPanel LastChildFill="False">
+                    <Button x:Name="PrimaryButton" DockPanel.Dock="Right" Content="{Binding SetupPrimaryLabel}" Command="{Binding SetupPrimaryCommand}" Style="{StaticResource PrimaryButtonStyle}"
+                            MinHeight="40" MinWidth="168" Padding="20,8" Visibility="{Binding ShowSetupPrimary, Converter={StaticResource BoolToVis}}" />
+                    <Button DockPanel.Dock="Right" Content="{Binding L[Setup.Action.Stop]}" Command="{Binding AskStopCommand}" Style="{StaticResource SecondaryButtonStyle}"
+                            MinHeight="40" MinWidth="104" Visibility="{Binding ShowStop, Converter={StaticResource BoolToVis}}" />
+                    <Button Content="{Binding L[Setup.Action.MakeOwn]}" Command="{Binding MakeOwnSetCommand}" Style="{StaticResource SecondaryButtonStyle}"
+                            MinHeight="40" Visibility="{Binding ShowMakeOwnSet, Converter={StaticResource BoolToVis}}" />
+                    <Button Content="{Binding L[Setup.Action.CopySupport]}" Command="{Binding CopySetupSupportCommand}" Style="{StaticResource SecondaryButtonStyle}"
+                            MinHeight="40" Margin="0,0,8,0" Visibility="{Binding ShowCopySupport, Converter={StaticResource BoolToVis}}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer x:Name="PageScroll" AutomationProperties.Name="{Binding L[Shell.Setup]}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Style>
+                <Style TargetType="ScrollViewer">
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingStyle}" />
+                    <Style.Triggers>
+                        <Trigger Property="ComputedVerticalScrollBarVisibility" Value="Visible">
+                            <Setter Property="Focusable" Value="True" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Style>
+            <StackPanel Margin="24,36,24,28">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="MaxWidth" Value="640" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ShowSetTiles}" Value="True"><Setter Property="MaxWidth" Value="960" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+
+                <Button Command="{Binding ChangeSetCommand}" AutomationProperties.Name="{Binding ChangeSetLabel}" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" Margin="-10,-12,0,12"
+                        Visibility="{Binding ShowChangeSet, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="14" Height="14" Margin="0,0,6,0"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconArrowLeft}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                        <TextBlock Text="{Binding ChangeSetLabel}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Headline: symbol, title, one sentence -->
+                <DockPanel>
+                    <Grid DockPanel.Dock="Left" VerticalAlignment="Top">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Margin" Value="0,0,18,0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ShowSetupSymbol}" Value="False"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid Visibility="{Binding ShowChosenSetIcon, Converter={StaticResource BoolToVis}}">
+                            <ContentPresenter Content="{Binding ChosenSet.Icon}" ContentTemplate="{StaticResource SetIconTemplate}" Width="64" Height="64" />
+                        </Grid>
+                        <Viewbox Width="44" Height="44" Visibility="{Binding IsSetupWorking, Converter={StaticResource BoolToVis}}"><Canvas Width="24" Height="24"><Path Style="{StaticResource SpinnerStyle}" /></Canvas></Viewbox>
+                        <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource SuccessGreenBrush}" Visibility="{Binding IsSetupGood, Converter={StaticResource BoolToVis}}">
+                            <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource OnStatusBrush}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                        </Border>
+                        <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" Visibility="{Binding IsSetupAttention, Converter={StaticResource BoolToVis}}">
+                            <Viewbox Width="22" Height="22"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconAlert}" Stroke="{DynamicResource WarningAmberBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                        </Border>
+                        <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource DangerRedBrush}" Visibility="{Binding IsSetupProblem, Converter={StaticResource BoolToVis}}">
+                            <Viewbox Width="22" Height="22"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconAlert}" Stroke="{DynamicResource OnStatusBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                        </Border>
+                    </Grid>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="TitleText" Text="{Binding SetupTitle}" Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{x:Null}"
+                                   AutomationProperties.HeadingLevel="Level1" AutomationProperties.LiveSetting="Assertive"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="{StaticResource FontDisplay}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="DetailText" Text="{Binding SetupDetail}" AutomationProperties.LiveSetting="Polite"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{StaticResource FontLead}" TextWrapping="Wrap" LineHeight="23" Margin="0,4,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding SetupProgress, Mode=OneWay}" Height="6" Margin="0,22,0,0"
+                             AutomationProperties.Name="{Binding SetupTitle}" Visibility="{Binding ShowSetupProgress, Converter={StaticResource BoolToVis}}" />
+
+                <Border Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,20,0,0"
+                        Visibility="{Binding ShowRestartNote, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding L[Setup.RestartNote]}" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" />
+                </Border>
+
+                <!-- ==================== CHOOSE ==================== -->
+                <StackPanel Margin="0,26,0,0" Visibility="{Binding ShowSetPicker, Converter={StaticResource BoolToVis}}">
+                    <TextBox x:Name="SearchBox" Text="{Binding DashboardProfileSearchQuery, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding L[Setup.Search]}" AutomationProperties.Name="{Binding L[Setup.Search]}"
+                             MinHeight="40" Margin="0,0,0,12" Visibility="{Binding ShowSetSearch, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding L[Setup.NoMatch]}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,8,0,0" Visibility="{Binding ShowNoSetMatch, Converter={StaticResource BoolToVis}}" />
+                    <ItemsControl ItemsSource="{Binding SetupGroups}" Focusable="False">
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" AutomationProperties.HeadingLevel="Level2" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" Margin="2,8,0,8"
+                                               Visibility="{Binding HasTitle, Converter={StaticResource BoolToVis}}" />
+                                    <ItemsControl ItemsSource="{Binding Sets}">
+                                        <ItemsControl.ItemContainerStyle>
+                                            <Style TargetType="ContentPresenter">
+                                                <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
+                                            </Style>
+                                        </ItemsControl.ItemContainerStyle>
+                                        <ItemsControl.Style>
+                                            <Style TargetType="ItemsControl">
+                                                <Setter Property="Focusable" Value="False" />
+                                                <Setter Property="ItemTemplate" Value="{StaticResource SetCardTemplate}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Data.ShowSetTiles, Source={StaticResource VmProxy}}" Value="True">
+                                                        <Setter Property="ItemTemplate" Value="{StaticResource SetTileTemplate}" />
+                                                        <Setter Property="Margin" Value="0,0,0,10" />
+                                                        <Setter Property="ItemsPanel">
+                                                            <Setter.Value><ItemsPanelTemplate><mvvm:TilePanel MinTileWidth="270" /></ItemsPanelTemplate></Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ItemsControl.Style>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="{Binding L[Setup.EditSets]}" Command="{Binding OpenSetsCommand}" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" Margin="-10,4,0,0"
+                            Visibility="{Binding CanAccessDepartmentsTab, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+
+                <!-- ==================== THE LIST ==================== -->
+                <Border Style="{StaticResource CardBorderStyle}" CornerRadius="12" Padding="16,4" Margin="0,26,0,0" Visibility="{Binding ShowSetupRows, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl x:Name="Rows" ItemsSource="{Binding SetupRows}" AlternationCount="100000">
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Line" BorderBrush="{DynamicResource SubtleDividerBrush}" BorderThickness="0,1,0,0" Padding="0,10">
+                                    <DockPanel>
+                                        <ContentPresenter DockPanel.Dock="Left" Content="{Binding App}" ContentTemplate="{StaticResource AppIconTemplate}" Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Top" />
+                                        <Grid DockPanel.Dock="Right" Visibility="{Binding Data.IsEditingSetupList, Source={StaticResource VmProxy}, Converter={StaticResource BoolToVis}}">
+                                            <Button Content="{Binding Data.L[Setup.Action.RemoveRow], Source={StaticResource VmProxy}}" Command="{Binding Data.RemoveSetupRowCommand, Source={StaticResource VmProxy}}" CommandParameter="{Binding}" Click="OnRemoveRowClick"
+                                                    Visibility="{Binding CanRemove, Converter={StaticResource BoolToVis}}"
+                                                    Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Top" Margin="12,2,0,0" />
+                                        </Grid>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <DockPanel MinHeight="36">
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                    <Viewbox Width="16" Height="16" Margin="0,0,7,0" Visibility="{Binding IsWorking, Converter={StaticResource BoolToVis}}"><Canvas Width="24" Height="24"><Path Style="{StaticResource SpinnerStyle}" /></Canvas></Viewbox>
+                                                    <Viewbox Width="16" Height="16" Margin="0,0,7,0" Visibility="{Binding IsGood, Converter={StaticResource BoolToVis}}"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessGreenBrush}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                                                    <Viewbox Width="16" Height="16" Margin="0,0,7,0" Visibility="{Binding IsProblem, Converter={StaticResource BoolToVis}}"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconAlert}" Stroke="{DynamicResource DangerRedBrush}" StrokeThickness="2.3" StrokeStartLineCap="Round" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                                                    <TextBlock x:Name="Status" Text="{Binding StatusText}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding App.DisplayName}" ToolTip="{Binding App.DisplayName}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <StackPanel Visibility="{Binding HasAdvice, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="{Binding Advice}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                                <Expander Header="{Binding Data.L[Setup.Action.TechnicalDetail], Source={StaticResource VmProxy}}" Style="{StaticResource DisclosureStyle}" FontSize="{StaticResource FontCaption}" Margin="0,2,0,2">
+                                                    <TextBlock Text="{Binding TechnicalDetail}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="20,2,0,4" />
+                                                </Expander>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="0">
+                                        <Setter TargetName="Line" Property="BorderThickness" Value="0" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsWorking}" Value="True">
+                                        <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                                        <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource DangerRedBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+
+                <!-- ==================== FOR THOSE WHO WANT TO KNOW MORE ==================== -->
+                <Expander Header="{Binding L[Setup.Options.Title]}" Style="{StaticResource DisclosureStyle}" Margin="0,16,0,0" Visibility="{Binding ShowSetupOptions, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource CardBorderStyle}" CornerRadius="12" Margin="0,10,0,0">
+                        <StackPanel>
+                            <StackPanel Margin="0,0,0,18" Visibility="{Binding ShowSetupNotes, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding L[Setup.Options.Notes]}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding SetupNotes}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <Grid Margin="0,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding LabelTargetDrive}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <ComboBox ItemsSource="{Binding AvailableDrives}" SelectedItem="{Binding SelectedTargetDrive, Mode=TwoWay}" DisplayMemberPath="DisplayLabel" AutomationProperties.Name="{Binding LabelTargetDrive}" />
+                                    <TextBlock Text="{Binding L[Label.TargetDriveNote]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{Binding LabelInstallMode}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <ComboBox ItemsSource="{Binding InstallModeOptions}" SelectedItem="{Binding SelectedInstallModeOption, Mode=TwoWay}" DisplayMemberPath="Label" IsEnabled="{Binding CanChangeInstallMode}" AutomationProperties.Name="{Binding LabelInstallMode}" />
+                                    <TextBlock Text="{Binding SetupSourceText}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Margin="0,0,0,18">
+                                <TextBlock Text="{Binding L[Filter.AppLanguage]}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding SoftwareLanguageOptions}" SelectedItem="{Binding SelectedSoftwareLanguageOption, Mode=TwoWay}" DisplayMemberPath="DisplayLabel" AutomationProperties.Name="{Binding L[Filter.AppLanguage]}" />
+                                <TextBlock Text="{Binding L[Setup.Language.Note]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,5,0,0" />
+                            </StackPanel>
+
+                            <Border Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,18"
+                                    Visibility="{Binding ShowDriveWarning, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SelectedDriveSafetyTitle}" Foreground="{DynamicResource WarningTextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SelectedDriveSafetyDetails}" Foreground="{DynamicResource WarningTextBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,3,0,8" />
+                                    <Button Content="{Binding L[PreFlight.ReturnSafeDrive]}" Command="{Binding ResetToSafeSystemDriveCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="{Binding L[Setup.Options.Checks]}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding PreFlightSystemRows}" Margin="0,0,0,14">
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter"><Setter Property="AutomationProperties.Name" Value="{Binding Message}" /></Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,5">
+                                            <Grid DockPanel.Dock="Left" Margin="0,2,8,0" VerticalAlignment="Top">
+                                                <Viewbox Width="13" Height="13" Visibility="{Binding IsPassed, Converter={StaticResource BoolToVis}}"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessGreenBrush}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" /></Canvas></Viewbox>
+                                                <Viewbox Width="13" Height="13" Visibility="{Binding IsFailed, Converter={StaticResource BoolToVis}}"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconAlert}" Stroke="{DynamicResource DangerRedBrush}" StrokeThickness="2.4" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Message}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <WrapPanel>
+                                <Button x:Name="EditListButton" Content="{Binding EditListLabel}" Command="{Binding ToggleSetupListEditCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" Visibility="{Binding ShowEditList, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="{Binding LabelDownloadUpdate}" Command="{Binding DownloadPackageUpdateCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                                <Button Content="{Binding L[Setup.Action.Recheck]}" Command="{Binding RecheckSetupCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

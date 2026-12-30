@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "profiles": [
+    {
+      "id": "office",
+      "name": "Ofis Bilgisayarı",
+      "nameEn": "Office Workstation",
+      "category": "Ofis & İdari",
+      "description": "Genel ofis çalışanları için temel üretkenlik, belge, tarayıcı ve iletişim yazılımları.",
+      "descriptionEn": "Core productivity, PDF, browser, and communication packages for office staff.",
+      "workflowNotes": "Yeni işe başlayan ofis personeli için standart ilk kurulum.",
+      "packageIds": [],
+      "optionalPackageIds": []
+    },
+    {
+      "id": "accounting",
+      "name": "Muhasebe Bilgisayarı",
+      "nameEn": "Accounting Workstation",
+      "category": "Finans & Muhasebe",
+      "description": "Finans ve muhasebe birimleri için ofis, PDF, arşivleme ve çalışma zamanı paketleri.",
+      "descriptionEn": "Office, PDF, archiving, and runtime packages tailored for finance and accounting teams.",
+      "workflowNotes": "E-Fatura ve mali uygulamalar öncesi gerekli çalışma zamanı ve PDF araçlarını içerir.",
+      "packageIds": [],
+      "optionalPackageIds": []
+    },
+    {
+      "id": "warehouse",
+      "name": "Depo & Operasyon",
+      "nameEn": "Warehouse Terminal",
+      "category": "Operasyon & Depo",
+      "description": "Depo ve lojistik terminalleri için hafif, yüksek kararlılıklı temel yazılım seti.",
+      "descriptionEn": "Lightweight baseline software bundle for warehouse and logistics terminals.",
+      "workflowNotes": "Saha ve barkod terminalleri için düşük bellek tüketimli minimum kurulum seti.",
+      "packageIds": [],
+      "optionalPackageIds": []
+    },
+    {
+      "id": "it-admin",
+      "name": "IT / Teknik Servis",
+      "nameEn": "IT & Technical Support",
+      "category": "BT & Altyapı",
+      "description": "Bilgi işlem ve sistem yönetimi ekipleri için ağ, bakım ve geliştirme araçları.",
+      "descriptionEn": "Network, maintenance, and administration utilities for IT engineering teams.",
+      "workflowNotes": "SSH, ağ teşhis ve kurumsal bakım araçları için kullanılır.",
+      "packageIds": [],
+      "optionalPackageIds": []
+    }
+  ]
+}

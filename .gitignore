@@ -1,0 +1,62 @@
+# .NET / Visual Studio / IDE
+bin/
+obj/
+out/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# CRITICAL: Third-Party Installer Binaries (Never Commit!)
+installers/*
+!installers/.gitkeep
+*.exe
+*.msi
+*.msp
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.cab
+*.iso
+*.img
+*.7z
+*.rar
+*.zip
+
+# Runtime Logs, Reports, Packaging Output, Local Overrides & Secrets
+dist/
+config/
+logs/
+reports/
+*.jsonl
+*.log
+*.local.json
+*.secrets.json
+*.pfx
+*.p12
+*.snk
+*.key
+*.env
+
+# OS Artifacts
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Local verification reports
+artifacts/
+
+# Working copies of assistants
+.claude/worktrees/

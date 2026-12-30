@@ -1,0 +1,25 @@
+name: Feature request / Öneri
+description: Suggest a feature or an app for the catalog. / Özellik veya katalog için yazılım önerin.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about? / Konu nedir?
+      options:
+        - Feature / Özellik
+        - Catalog app / Katalog yazılımı
+        - Documentation / Belge
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do, and what stops you today? / Ne yapmak istiyorsunuz, bugün ne engel oluyor?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Öneriniz
+      description: For a catalog app, please give the exact WinGet ID. / Katalog yazılımı için tam WinGet kimliğini yazın.

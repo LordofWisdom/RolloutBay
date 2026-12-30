@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>RolloutBay.Application</RootNamespace>
+    <AssemblyName>RolloutBay.Application</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RolloutBay.Domain\RolloutBay.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,281 @@
+{
+  "7zip.7zip": [
+    "7-zip:7-zip"
+  ],
+  "Adobe.Acrobat.Reader.32-bit": [
+    "adobe:acrobat_reader_dc"
+  ],
+  "Adobe.Acrobat.Reader.64-bit": [
+    "adobe:acrobat_reader_dc"
+  ],
+  "AnyDesk.AnyDesk": [
+    "anydesk:anydesk"
+  ],
+  "BlenderFoundation.Blender": [
+    "blender:blender"
+  ],
+  "calibre.calibre": [
+    "calibre-ebook:calibre"
+  ],
+  "Citrix.Workspace": [
+    "citrix:workspace"
+  ],
+  "Cloudflare.Warp": [
+    "cloudflare:warp"
+  ],
+  "Corel.WinZip": [
+    "winzip:winzip"
+  ],
+  "Cryptomator.Cryptomator": [
+    "cryptomator:cryptomator"
+  ],
+  "Dell.CommandUpdate": [
+    "dell:command_update"
+  ],
+  "Dell.DisplayAndPeripheralManager": [
+    "dell:display_and_peripheral_manager"
+  ],
+  "Devolutions.RemoteDesktopManager": [
+    "devolutions:remote_desktop_manager"
+  ],
+  "Discord.Discord": [
+    "discord:discord"
+  ],
+  "Docker.DockerDesktop": [
+    "docker:docker_desktop",
+    "docker:desktop"
+  ],
+  "FirebirdProject.Firebird.*": [
+    "firebirdsql:firebird"
+  ],
+  "Fortinet.FortiClientVPN": [
+    "fortinet:forticlient"
+  ],
+  "Foxit.FoxitReader": [
+    "foxit:pdf_reader"
+  ],
+  "GIMP.GIMP.*": [
+    "gimp:gimp"
+  ],
+  "Giorgiotani.Peazip": [
+    "peazip:peazip"
+  ],
+  "Git.Git": [
+    "git-scm:git",
+    "gitforwindows:git"
+  ],
+  "GitHub.cli": [
+    "github:cli"
+  ],
+  "GnuPG.Gpg4win": [
+    "gpg4win:gpg4win"
+  ],
+  "GOG.Galaxy": [
+    "cdprojekt:gog_galaxy"
+  ],
+  "Google.Chrome": [
+    "google:chrome"
+  ],
+  "Greenshot.Greenshot": [
+    "getgreenshot:greenshot"
+  ],
+  "HP.SupportAssistant": [
+    "hp:support_assistant"
+  ],
+  "IDRIX.VeraCrypt": [
+    "idrix:veracrypt"
+  ],
+  "Inkscape.Inkscape": [
+    "inkscape:inkscape"
+  ],
+  "Insecure.Nmap": [
+    "nmap:nmap"
+  ],
+  "JetBrains.Toolbox": [
+    "jetbrains:toolbox"
+  ],
+  "JGraph.Draw": [
+    "diagrams:drawio"
+  ],
+  "Joplin.Joplin": [
+    "joplin_project:joplin",
+    "joplinapp:joplin"
+  ],
+  "Lenovo.DockManager": [
+    "lenovo:dock_manager"
+  ],
+  "M2Team.NanaZip": [
+    "m2team:nanazip"
+  ],
+  "MariaDB.Server": [
+    "mariadb:mariadb"
+  ],
+  "Mattermost.MattermostDesktop": [
+    "mattermost:mattermost_desktop"
+  ],
+  "Meltytech.Shotcut": [
+    "meltytech:shotcut"
+  ],
+  "Microsoft.DotNet.AspNetCore.*": [
+    "microsoft:.net",
+    "microsoft:asp.net_core"
+  ],
+  "Microsoft.DotNet.DesktopRuntime.*": [
+    "microsoft:.net"
+  ],
+  "Microsoft.DotNet.Runtime.*": [
+    "microsoft:.net"
+  ],
+  "Microsoft.Edge": [
+    "microsoft:edge_chromium"
+  ],
+  "Microsoft.EdgeWebView2Runtime": [
+    "microsoft:edge_chromium"
+  ],
+  "Microsoft.PowerShell": [
+    "microsoft:powershell"
+  ],
+  "Microsoft.PowerToys": [
+    "microsoft:powertoys"
+  ],
+  "Microsoft.SQLServerManagementStudio": [
+    "microsoft:sql_server_management_studio"
+  ],
+  "Microsoft.VisualStudioCode": [
+    "microsoft:visual_studio_code"
+  ],
+  "Microsoft.WindowsApp": [
+    "microsoft:windows_app"
+  ],
+  "Mobatek.MobaXterm": [
+    "mobatek:mobaxterm"
+  ],
+  "MongoDB.Compass.*": [
+    "mongodb:compass"
+  ],
+  "Mozilla.Firefox": [
+    "mozilla:firefox"
+  ],
+  "Mozilla.Firefox.*": [
+    "mozilla:firefox"
+  ],
+  "Mozilla.Firefox.Beta": [],
+  "Mozilla.Firefox.Beta.*": [],
+  "Mozilla.Firefox.DeveloperEdition": [],
+  "Mozilla.Firefox.DeveloperEdition.*": [],
+  "Mozilla.Firefox.ESR": [
+    "mozilla:firefox|esr"
+  ],
+  "Mozilla.Firefox.ESR.*": [
+    "mozilla:firefox|esr"
+  ],
+  "Mozilla.Firefox.Nightly": [],
+  "Mozilla.Firefox.Nightly.*": [],
+  "Mozilla.Thunderbird": [
+    "mozilla:thunderbird"
+  ],
+  "Mozilla.Thunderbird.*": [
+    "mozilla:thunderbird"
+  ],
+  "Mozilla.Thunderbird.Beta": [],
+  "Mozilla.Thunderbird.Beta.*": [],
+  "Mozilla.Thunderbird.ESR": [
+    "mozilla:thunderbird|esr"
+  ],
+  "Mozilla.Thunderbird.ESR.*": [
+    "mozilla:thunderbird|esr"
+  ],
+  "MullvadVPN.MullvadVPN": [
+    "mullvad:mullvad_vpn"
+  ],
+  "Nextcloud.NextcloudDesktop": [
+    "nextcloud:desktop"
+  ],
+  "NoMachine.NoMachine": [
+    "nomachine:nomachine"
+  ],
+  "Notepad++.Notepad++": [
+    "notepad-plus-plus:notepad\\+\\+"
+  ],
+  "Ollama.Ollama": [
+    "ollama:ollama"
+  ],
+  "OpenJS.NodeJS": [
+    "nodejs:node.js"
+  ],
+  "OpenJS.NodeJS.*": [
+    "nodejs:node.js"
+  ],
+  "OpenSC.OpenSC": [
+    "opensc_project:opensc"
+  ],
+  "OpenVPNTechnologies.OpenVPN": [
+    "openvpn:openvpn"
+  ],
+  "OpenVPNTechnologies.OpenVPNConnect": [
+    "openvpn:connect"
+  ],
+  "Oracle.MySQL": [
+    "oracle:mysql_server",
+    "oracle:mysql"
+  ],
+  "Oracle.MySQLConnectorODBC": [
+    "oracle:mysql_connector\\/odbc"
+  ],
+  "Oracle.VirtualBox": [
+    "oracle:vm_virtualbox"
+  ],
+  "PostgreSQL.pgAdmin": [
+    "pgadmin:pgadmin_4"
+  ],
+  "PostgreSQL.PostgreSQL.*": [
+    "postgresql:postgresql"
+  ],
+  "PuTTY.PuTTY": [
+    "putty:putty"
+  ],
+  "Python.Python.3.*": [
+    "python:python"
+  ],
+  "Rakuten.Viber": [
+    "rakuten:viber"
+  ],
+  "RARLab.WinRAR": [
+    "rarlab:winrar"
+  ],
+  "Rclone.Rclone": [
+    "rclone:rclone"
+  ],
+  "Rufus.Rufus": [
+    "akeo:rufus"
+  ],
+  "RustDesk.RustDesk": [
+    "rustdesk:rustdesk"
+  ],
+  "SumatraPDF.SumatraPDF": [
+    "sumatrapdfreader:sumatrapdf"
+  ],
+  "Synology.Assistant": [
+    "synology:assistant"
+  ],
+  "TheDocumentFoundation.LibreOffice": [
+    "libreoffice:libreoffice"
+  ],
+  "TheDocumentFoundation.LibreOffice.*": [
+    "libreoffice:libreoffice"
+  ],
+  "TrackerSoftware.PDF-XChangeEditor": [
+    "pdf-xchange:pdf-xchange_editor"
+  ],
+  "uvncbvba.UltraVNC": [
+    "uvnc:ultravnc"
+  ],
+  "WiresharkFoundation.Wireshark": [
+    "wireshark:wireshark"
+  ],
+  "Zoom.Zoom": [
+    "zoom:workplace_desktop",
+    "zoom:workplace",
+    "zoom:zoom"
+  ]
+}

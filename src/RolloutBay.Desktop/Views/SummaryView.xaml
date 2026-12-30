@@ -1,0 +1,169 @@
+<UserControl x:Class="RolloutBay.Desktop.Views.SummaryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mvvm="clr-namespace:RolloutBay.Desktop.Mvvm">
+    <UserControl.Resources>
+        <mvvm:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Empty -->
+        <TextBlock Grid.ColumnSpan="3" MaxWidth="420" Text="{Binding L[History.Empty]}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="16">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasDeploymentHistory}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <Border Style="{StaticResource CardBorderStyle}" Padding="8" Visibility="{Binding HasDeploymentHistory, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <ListBox ItemsSource="{Binding DeploymentHistory}" SelectedItem="{Binding SelectedHistoryItem, Mode=TwoWay}" Background="Transparent" BorderThickness="0"
+                         AutomationProperties.Name="{Binding L[History.Results]}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingStyle}" />
+                            <Setter Property="AutomationProperties.Name" Value="{Binding DisplayLabel}" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Margin" Value="0,0,0,2" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="10,8">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavHoverBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavSelectedBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <Viewbox Width="15" Height="15">
+                                        <Canvas Width="24" Height="24">
+                                            <Path x:Name="Mark" Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessGreenBrush}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding StartedAtLocal, StringFormat=yyyy-MM-dd HH:mm}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding AppNames}" ToolTip="{Binding AppNames}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsIncomplete}" Value="True">
+                                    <Setter TargetName="Mark" Property="Data" Value="{StaticResource IconAlert}" />
+                                    <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource WarningAmberBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding HasFailures}" Value="True">
+                                    <Setter TargetName="Mark" Property="Data" Value="{StaticResource IconAlert}" />
+                                    <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource DangerRedBrush}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Column="2" Visibility="{Binding HasDeploymentHistory, Converter={StaticResource BoolToVis}}">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <WrapPanel Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,22,0">
+                        <TextBlock Text="{Binding SucceededCount}" Foreground="{DynamicResource SuccessGreenBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding L[Reports.Succeeded]}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="7,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,22,0">
+                        <TextBlock Text="{Binding SkippedCount}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding L[Reports.Skipped]}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="7,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,22,0">
+                        <TextBlock Text="{Binding FailedCount}" Foreground="{DynamicResource DangerRedBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding L[Reports.Failed]}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="7,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,22,0" Visibility="{Binding HasStopped, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding StoppedCount}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding L[Reports.Stopped]}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="7,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,22,0">
+                        <TextBlock Text="{Binding UninstalledCount}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding L[Reports.Uninstalled]}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="7,2,0,0" />
+                    </StackPanel>
+                </WrapPanel>
+                <WrapPanel>
+                    <Button Content="{Binding L[Action.OpenHtmlReport]}" Command="{Binding OpenHtmlReportCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                    <Button Content="{Binding LabelExportReports}" Command="{Binding ExportReportsCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                    <Button Content="{Binding L[Action.OpenReportsFolder]}" Command="{Binding OpenReportsFolderCommand}" Style="{StaticResource GhostButtonStyle}" Margin="0,0,0,6"
+                            Visibility="{Binding ShowReportsFolder, Converter={StaticResource BoolToVis}}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding LastExportedReportNotice}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" />
+                <Border Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="13,10" Margin="0,8,0,0"
+                        Visibility="{Binding RebootRecommended, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding RebootRecommendedText}" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+
+            <Border Style="{StaticResource TableContainerStyle}">
+                <DataGrid ItemsSource="{Binding LiveOutcomeRows}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" VirtualizingPanel.IsVirtualizing="True">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}"><Setter Property="AutomationProperties.Name" Value="{Binding PackageName}" /></Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Data.ColPackage, Source={StaticResource VmProxy}}" Binding="{Binding PackageName}" MinWidth="130" Width="160" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                        <DataGridTemplateColumn Header="{Binding Data.ColPassed, Source={StaticResource VmProxy}}" MinWidth="110" Width="126">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Border Background="{DynamicResource SuccessSurfaceBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2.5" HorizontalAlignment="Left" Visibility="{Binding IsSucceeded, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding StatusLabel}" Foreground="{DynamicResource SuccessGreenBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                        </Border>
+                                        <Border Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2.5" HorizontalAlignment="Left" Visibility="{Binding IsSkipped, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding StatusLabel}" Foreground="{DynamicResource WarningAmberBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                        </Border>
+                                        <Border Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2.5" HorizontalAlignment="Left" Visibility="{Binding IsFailed, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding StatusLabel}" Foreground="{DynamicResource DangerRedBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                        </Border>
+                                        <Border Background="{DynamicResource NeutralBadgeSurfaceBrush}" BorderBrush="{DynamicResource NeutralBadgeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2.5" HorizontalAlignment="Left" Visibility="{Binding IsUninstalled, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding StatusLabel}" Foreground="{DynamicResource NeutralBadgeTextBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{Binding Data.ColDetails, Source={StaticResource VmProxy}}" Binding="{Binding Message}" MinWidth="150" Width="*" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                        <DataGridTemplateColumn Header="{Binding Data.L[Col.Action], Source={StaticResource VmProxy}}" MinWidth="104" Width="112">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid Visibility="{Binding Data.CanUninstallApps, Source={StaticResource VmProxy}, Converter={StaticResource BoolToVis}}">
+                                            <Button Content="{Binding Data.L[Action.Uninstall], Source={StaticResource VmProxy}}" Command="{Binding DataContext.UninstallPackageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Visibility="{Binding CanUninstall, Converter={StaticResource BoolToVis}}" Style="{StaticResource DangerButtonStyle}" MinHeight="27" Padding="10,2" FontSize="{StaticResource FontCaption}" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding Data.L[Reports.UninstalledStatus], Source={StaticResource VmProxy}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" FontWeight="Medium" VerticalAlignment="Center" Visibility="{Binding IsUninstalled, Converter={StaticResource BoolToVis}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

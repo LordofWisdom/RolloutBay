@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RolloutBay Software Catalog Schema",
+  "type": "object",
+  "required": ["schemaVersion", "packages"],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "version",
+          "category",
+          "installerType",
+          "scope",
+          "requiresElevation",
+          "source"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "displayName": { "type": "string", "minLength": 1 },
+          "vendor": { "type": "string" },
+          "version": { "type": "string", "minLength": 1 },
+          "category": { "type": "string" },
+          "architectures": {
+            "type": "array",
+            "items": { "enum": ["x64", "arm64", "x86"] }
+          },
+          "minOsBuild": { "type": "integer", "minimum": 17763 },
+          "installerType": {
+            "enum": [
+              "Msi",
+              "ExeInnoSetup",
+              "ExeNsis",
+              "ExeWixBurn",
+              "ExeInstallShield",
+              "ExeCustom",
+              "MsixBundle",
+              "Odt",
+              "PowerShellScript",
+              "WinGet"
+            ]
+          },
+          "scope": { "enum": ["PerMachine", "PerUser"] },
+          "requiresElevation": { "type": "boolean" },
+          "source": {
+            "type": "object",
+            "required": ["relativePath", "offlineSupported"],
+            "properties": {
+              "relativePath": { "type": "string" },
+              "officialDownloadUrl": { "type": ["string", "null"], "format": "uri" },
+              "wingetId": { "type": ["string", "null"] },
+              "sha256": { "type": ["string", "null"] },
+              "expectedPublisher": { "type": ["string", "null"] },
+              "offlineSupported": { "type": "boolean" },
+              "onlineSupported": { "type": "boolean" }
+            }
+          },
+          "silentArguments": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "timeoutSeconds": { "type": "integer", "minimum": 30, "maximum": 3600 },
+          "successExitCodes": { "type": "array", "items": { "type": "integer" } },
+          "rebootRequiredExitCodes": { "type": "array", "items": { "type": "integer" } },
+          "detection": {
+            "type": "object",
+            "properties": {
+              "type": { "enum": ["RegistryUninstall", "MsiProductCode", "AppxPackageFamily", "FileVersion"] },
+              "target": { "type": "string" },
+              "minVersion": { "type": ["string", "null"] },
+              "appxPackageFamily": { "type": ["string", "null"] }
+            }
+          },
+          "licenseNote": { "type": "string" }
+        }
+      }
+    }
+  }
+}

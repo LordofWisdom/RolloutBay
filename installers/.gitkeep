@@ -1,0 +1,2 @@
+# Bu dizin yalnızca yerel çevrim dışı kurulum dosyaları içindir.
+# Tüm kurulum dosyaları (.exe, .msi, .msix*, .cab, .iso) .gitignore ile dışlanmıştır.

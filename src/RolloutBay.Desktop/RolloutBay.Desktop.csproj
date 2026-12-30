@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>RolloutBay.Desktop</RootNamespace>
+    <AssemblyName>RolloutBay.Desktop</AssemblyName>
+    <!-- The name that Windows shows in notifications, the Task Manager and the approval window. -->
+    <AssemblyTitle>RolloutBay</AssemblyTitle>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- The app may be started as administrator; the user's DOTNET_STARTUP_HOOKS variable must not load code then. -->
+    <StartupHookSupport>false</StartupHookSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RolloutBay.Domain\RolloutBay.Domain.csproj" />
+    <ProjectReference Include="..\RolloutBay.Application\RolloutBay.Application.csproj" />
+    <ProjectReference Include="..\RolloutBay.Infrastructure\RolloutBay.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

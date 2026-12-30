@@ -1,0 +1,33 @@
+# RolloutBay
+
+> Free, open-source Windows 10/11 desktop app (.NET 10, WPF) that silently installs a prepared set of apps on a new PC and keeps
+> installed software up to date through WinGet. Apache-2.0. Interface in English and Turkish. Status: beta, not code-signed.
+
+Use it to prepare one computer at a time. It has no server and no central control of many computers. It does not bypass UAC and
+does not host installers. An AI agent can read the catalog and plans through `RolloutBay.Cli --json`, but cannot install anything.
+
+## Start here
+
+- [README](README.md): purpose, installation, comparison, limits, questions
+- [User guide](docs/USER_GUIDE.md): every task step by step ([Turkish](docs/USER_GUIDE_TR.md))
+- [Privacy](PRIVACY.md) and [test report](docs/TEST_REPORT.md)
+- [README in Turkish](README_TR.md)
+- [Guide for agents and developers](AGENTS.md): commands, folders, rules
+
+## Technical documents (Turkish unless noted)
+
+- [Architecture](docs/ARCHITECTURE.md): projects, processes, data folders
+- [Installation engine](docs/INSTALLATION_ENGINE.md): MSI, EXE, MSIX, WinGet, verification
+- [Software updates](docs/SOFTWARE_UPDATES.md): scan, reminder, automatic updates and their limits
+- [Security architecture](docs/SECURITY_ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md)
+- [Versions and releases](docs/VERSIONING.md) (English)
+- [Decision log](project-management/DECISION_LOG.md): why things are as they are
+
+## Data
+
+- [Catalog](catalog/online-office-catalog.json): 356 apps with WinGet IDs, publishers and scopes
+
+## Optional
+
+- [Changelog](CHANGELOG.md)
+- [Security findings](project-management/SECURITY_FINDINGS.md): open and closed

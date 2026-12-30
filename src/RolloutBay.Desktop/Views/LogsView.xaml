@@ -1,0 +1,96 @@
+<UserControl x:Class="RolloutBay.Desktop.Views.LogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mvvm="clr-namespace:RolloutBay.Desktop.Mvvm">
+    <UserControl.Resources>
+        <mvvm:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+    </UserControl.Resources>
+    <Grid>
+        <Border Style="{StaticResource CardBorderStyle}" MaxWidth="480" Padding="28" VerticalAlignment="Center" HorizontalAlignment="Center"
+                Visibility="{Binding IsLogsTabLocked, Converter={StaticResource BoolToVis}}">
+            <StackPanel HorizontalAlignment="Center">
+                <Border Width="50" Height="50" CornerRadius="8" Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,14">
+                    <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconLock}" Stroke="{DynamicResource WarningAmberBrush}" StrokeThickness="2" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                </Border>
+                <TextBlock Text="{Binding L[Logs.LockedTitle]}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding L[Logs.LockedDesc]}"
+                           Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontBody}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="18" Margin="0,0,0,18" />
+                <Button Content="{Binding L[Action.UnlockAdmin]}" Command="{Binding OpenUnlockModalCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" MinWidth="185" />
+            </StackPanel>
+        </Border>
+
+        <DockPanel Visibility="{Binding CanAccessLogsTab, Converter={StaticResource BoolToVis}}">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <DockPanel Margin="0,0,0,10">
+                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Button Content="{Binding L[Logs.GenerateMasked]}" Command="{Binding GenerateMaskedIssueCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0" />
+                        <Button Content="{Binding L[Logs.CopyReport]}" Command="{Binding CopyMaskedIssueCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" />
+                        <Button Content="{Binding L[Logs.SaveMd]}" Command="{Binding SaveMaskedIssueFileCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" />
+                        <Button Command="{Binding OpenGitHubIssueCommand}" AutomationProperties.Name="{Binding L[Logs.OpenGitHub]}" Visibility="{Binding HasConfiguredGitHubRepo, Converter={StaticResource BoolToVis}}" Style="{StaticResource OutlineAccentButtonStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="13" Height="13" Margin="0,0,6,0"><Path Data="{StaticResource GitHubIconGeometry}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" /></Viewbox>
+                                <TextBlock Text="{Binding L[Logs.OpenGitHub]}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                    <StackPanel>
+                        <TextBlock Text="{Binding L[Logs.Subtitle]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Style="{StaticResource CardBorderStyle}" Padding="14" Margin="0,0,0,10" Visibility="{Binding IsIssuePanelVisible, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <Border DockPanel.Dock="Right" Background="{DynamicResource SuccessSurfaceBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="9,3.5">
+                                <TextBlock Text="{Binding MaskedIssuePrivacyBadge}" Foreground="{DynamicResource SuccessGreenBrush}" FontSize="{StaticResource FontCaption}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </Border>
+                            <CheckBox IsChecked="{Binding MaskSensitiveDataForIssue, Mode=TwoWay}" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding L[Logs.MaskCheckbox]}" FontWeight="SemiBold" />
+                            </CheckBox>
+                        </DockPanel>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.2*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox AutomationProperties.Name="{Binding L[Logs.IssueSummaryPlaceholder]}" Grid.Column="0" Text="{Binding IssueOperatorSummary, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding L[Logs.IssueSummaryPlaceholder]}" />
+                            <TextBox AutomationProperties.Name="{Binding L[Logs.CustomRedactPlaceholder]}" Grid.Column="2" Text="{Binding CustomRedactionTermsInput, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding L[Logs.CustomRedactPlaceholder]}" />
+                            <Button Grid.Column="3" Content="{Binding L[Logs.RefreshPreview]}" Command="{Binding GenerateMaskedIssueCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" />
+                        </Grid>
+
+                        <TextBox AutomationProperties.Name="{Binding L[Logs.Preview]}" Text="{Binding MaskedIssuePreviewText, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource MonoFont}" FontSize="{StaticResource FontCaption}" AcceptsReturn="True" TextWrapping="Wrap" Height="150" VerticalScrollBarVisibility="Auto" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Log Search & Severity Filter Strip -->
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                        <Button Content="{Binding L[Logs.ClearLogs]}" Command="{Binding ClearLogsCommand}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="10,3" Margin="0,0,6,0" />
+                        <Button Content="{Binding L[Logs.OpenLogsFolder]}" Command="{Binding OpenLogsFolderCommand}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="10,3" />
+                    </StackPanel>
+                    <WrapPanel VerticalAlignment="Center">
+                        <TextBox AutomationProperties.Name="{Binding L[Logs.SearchPlaceholder]}" x:Name="LogSearchBox" Text="{Binding LogSearchQuery, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding L[Logs.SearchPlaceholder]}" ToolTip="Ctrl+F" Width="220" MinHeight="32" Margin="0,0,8,0" />
+                        <ComboBox AutomationProperties.Name="{Binding L[Col.Severity]}" ItemsSource="{Binding LogSeverityFilterOptions}" SelectedItem="{Binding SelectedLogSeverityFilterOption, Mode=TwoWay}" DisplayMemberPath="Label" MinWidth="132" MinHeight="32" />
+                    </WrapPanel>
+                </DockPanel>
+            </StackPanel>
+
+            <Border Style="{StaticResource TableContainerStyle}">
+                <DataGrid ItemsSource="{Binding FilteredLogRows}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}"><Setter Property="AutomationProperties.Name" Value="{Binding Message}" /></Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Data.ColTime, Source={StaticResource VmProxy}}" Binding="{Binding Timestamp}" MinWidth="82" Width="90" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                        <DataGridTextColumn Header="{Binding Data.ColSeverity, Source={StaticResource VmProxy}}" Binding="{Binding Severity}" MinWidth="82" Width="90" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                        <DataGridTextColumn Header="{Binding Data.ColOperation, Source={StaticResource VmProxy}}" Binding="{Binding Operation}" MinWidth="130" Width="145" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                        <DataGridTextColumn Header="{Binding Data.ColDetails, Source={StaticResource VmProxy}}" Binding="{Binding Message}" MinWidth="280" Width="*" ElementStyle="{StaticResource EllipsisCellTextStyle}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

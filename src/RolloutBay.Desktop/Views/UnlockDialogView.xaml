@@ -1,0 +1,89 @@
+<UserControl x:Class="RolloutBay.Desktop.Views.UnlockDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{DynamicResource ModalScrimBrush}" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" Visibility="{Binding IsUnlockModalOpen, Converter={StaticResource BoolToVis}}">
+        <Border Width="430"
+                Background="{DynamicResource CardSurfaceBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="32" ShadowDepth="8" Opacity="0.45" Color="#000000" />
+            </Border.Effect>
+            <StackPanel>
+                <DockPanel Margin="0,0,0,16">
+                    <Button DockPanel.Dock="Right" Command="{Binding CloseUnlockModalCommand}" Style="{StaticResource IconGhostButtonStyle}" VerticalAlignment="Top" ToolTip="{Binding L[Shell.Dismiss]}" AutomationProperties.Name="{Binding L[Shell.Dismiss]}">
+                        <Viewbox Width="12" Height="12"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconClose}" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" /></Canvas></Viewbox>
+                    </Button>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="40" Height="40" CornerRadius="8" Margin="0,0,12,0" Background="{DynamicResource AccentBlueBrush}">
+                            <Viewbox Width="19" Height="19"><Canvas Width="24" Height="24"><Path Data="{StaticResource IconShieldLock}" Stroke="{DynamicResource OnAccentBrush}" StrokeThickness="2" StrokeLineJoin="Round" /></Canvas></Viewbox>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding L[Modal.AdminTitle]}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding L[Modal.AdminSubtitle]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="11,8" Margin="0,0,0,12"
+                        Visibility="{Binding HasUnlockError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding UnlockErrorMessage}" Foreground="{DynamicResource DangerTextBrush}" FontSize="{StaticResource FontCaption}" TextWrapping="Wrap" />
+                </Border>
+
+                <!-- Mode 1: Admin Passphrase -->
+                <StackPanel Visibility="{Binding IsPassphraseModeInModal, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding L[Modal.PassLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,5" />
+                    <PasswordBox AutomationProperties.Name="{Binding L[Modal.PassLabel]}" x:Name="UnlockAdminPassphraseBox" KeyDown="OnUnlockPassphraseKeyDown" Margin="0,0,0,14" />
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="{Binding L[Action.Unlock]}" Click="OnUnlockAdminClick" Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button Grid.Column="2" Content="{Binding L[Action.Cancel]}" Command="{Binding CloseUnlockModalCommand}" Style="{StaticResource SecondaryButtonStyle}" MinWidth="80" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- Mode 2: Emergency Recovery Key -->
+                <StackPanel Visibility="{Binding IsRecoveryModeInModal, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding L[Modal.RecoveryKeyLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                    <TextBox AutomationProperties.Name="{Binding L[Modal.RecoveryKeyLabel]}" Text="{Binding RecoveryKeyInput, UpdateSourceTrigger=PropertyChanged}" Tag="RBK-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XX" FontFamily="{StaticResource MonoFont}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="{Binding L[Modal.NewPassLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                    <PasswordBox AutomationProperties.Name="{Binding L[Modal.NewPassLabel]}" x:Name="RecoveryNewPassphraseBox" PasswordChanged="OnRecoveryNewPassphraseChanged" Margin="0,0,0,6" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding PassphraseStrengthPercent, Mode=OneWay}" Height="4" Margin="0,0,0,8" />
+
+                    <TextBlock Text="{Binding L[Modal.NewPassConfirmLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" />
+                    <PasswordBox AutomationProperties.Name="{Binding L[Modal.NewPassConfirmLabel]}" x:Name="RecoveryConfirmPassphraseBox" Margin="0,0,0,14" />
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="{Binding L[Modal.RecoveryResetBtn]}" Click="OnRecoverAdminClick" Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button Grid.Column="2" Content="{Binding L[Action.Cancel]}" Command="{Binding CloseUnlockModalCommand}" Style="{StaticResource SecondaryButtonStyle}" MinWidth="80" />
+                    </Grid>
+                </StackPanel>
+
+                <Border BorderBrush="{DynamicResource SubtleDividerBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                    <Button Content="{Binding ToggleRecoveryModeLabel}"
+                            Command="{Binding ToggleRecoveryModeCommand}"
+                            Style="{StaticResource GhostButtonStyle}"
+                            Foreground="{DynamicResource AccentTextBrush}"
+                            FontSize="{StaticResource FontCaption}"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            HorizontalAlignment="Center" />
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

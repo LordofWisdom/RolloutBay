@@ -1,0 +1,51 @@
+name: Release draft
+
+# A version tag builds the ZIP and puts it into a DRAFT release. Publishing stays a manual step.
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Compare the tag with the version of the project
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($env:TAG -ne "v$version") { throw "The tag '$env:TAG' does not match version '$version'." }
+
+      - name: Build, test and check the catalog
+        shell: pwsh
+        run: ./scripts/check.ps1
+
+      - name: Build the release files
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Release
+
+      - name: Create the draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $files = Get-ChildItem dist/release -File | Where-Object Name -match '\.zip(\.sha256)?$'
+          if ($files.Count -ne 2) { throw "Expected a ZIP and its SHA-256 file." }
+          $kind = if ($env:TAG -match '-') { @('--prerelease') } else { @() }
+          gh release create $env:TAG $files.FullName --draft --verify-tag --title "RolloutBay $env:TAG" --notes-file docs/RELEASE_NOTES.md @kind
+          if ($LASTEXITCODE -ne 0) { throw "The draft could not be created." }

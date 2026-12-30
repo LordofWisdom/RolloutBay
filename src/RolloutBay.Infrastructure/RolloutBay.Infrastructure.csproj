@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>RolloutBay.Infrastructure</RootNamespace>
+    <AssemblyName>RolloutBay.Infrastructure</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Updates\security-products.json" LogicalName="RolloutBay.security-products.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RolloutBay.Domain\RolloutBay.Domain.csproj" />
+  </ItemGroup>
+</Project>
