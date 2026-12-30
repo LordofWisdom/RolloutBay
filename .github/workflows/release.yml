@@ -46,6 +46,6 @@ jobs:
         run: |
           $files = Get-ChildItem dist/release -File | Where-Object Name -match '\.zip(\.sha256)?$'
           if ($files.Count -ne 2) { throw "Expected a ZIP and its SHA-256 file." }
-          $kind = if ($env:TAG -match '-') { @('--prerelease') } else { @() }
+          $kind = @(if ($env:TAG -match '-') { '--prerelease' }) # @() outside: splatting a single string would pass it letter by letter
           gh release create $env:TAG $files.FullName --draft --verify-tag --title "RolloutBay $env:TAG" --notes-file docs/RELEASE_NOTES.md @kind
           if ($LASTEXITCODE -ne 0) { throw "The draft could not be created." }
